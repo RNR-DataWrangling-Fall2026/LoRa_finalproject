@@ -6,31 +6,27 @@ editor: visual
 
 ##### Final Project
 
-## N2O emissions from a gas flux chamber in a corn field
+## Measuring the effect on greenhouse gas emissions in corn field with appliedspray fertilizer.
 
 **Background**
 
-In agriculture, most of the N applied as ammonium fertilizer is lost through leaching, or emitted as greenhouse gas. Microbial Nitrification utilizes the available Nitrogen and converts it to N2O gas; competing with plants like Maize for the same nutrients. Biologican Nitrification Inhibition (BNI) is a lost chemical communication shown to decrease the conversion of this gas in Teosinte, a wild relative of Maize. My works analyses the application of commercially available chemicas identified from exudates shown to have BNI phenotypes as N2O gas emission in a Field of Corn. There are three chemical treatments in two Field conditions (low and high N).
+In agriculture, most of the N applied as ammonium fertilizer is lost through leaching, or emitted as greenhouse gas. Microbial Nitrification utilizes the available Nitrogen and converts it to N2O gas; competing with plants like Maize for the same nutrients. Biological Nitrification Inhibition (BNI) is a lost chemical communication shown to decrease the conversion of this gas in Teosinte, a wild relative of Maize. The phytochemicals involved in these conversations have shown inhibition in the emmited N2O gas in soil respiration assays. But wether these relations are replciable in field conditions is yet to be discover.
 
-A Static Flux Chamber was used to analyze continuous N2O emissions during 1 hour weekly. The concentration of the was obtained based on the peaks obtained from Gas Chromatography.
+My works analyzes the application of a mix copmosed of the commercially available phytochemicas previously identified from teosinte's root exudates. Our spray mix was tested against a commercially known Nitrification Inhibitor: Nitripirin. In total, there are three chemical treatments (using water as a negative control) in two Field conditions (low and high N).
+
+A Static Flux Chamber was used to analyze continuous N2O emissions during 1 hour weekly. The concentration of the gas at a determined timepoint was obtained based on the peaks (area) obtained from Gas Chromatography.
 
 The relationship between the concentration of the gas and the sampling time (showed as the slope of T0-T3) is attached in "Raw_Data" folder. For most except for one data set, there is one .cvs file for each day.
 
 **Objective:**
 
-calculate the flux (mg N m⁻² h⁻¹) of N2O emissions, and plot in in a line graph across 5 days. (Week 5)
-
-Currently in the processing of Raw Data from GC raw file peaks.
-
-*Note: this means I already manually eliminated some data based on the visual appearance of the peaks obtained from the GC, however i have not done any statistical analysis*
+calculate raw N2O and CO2 emissions (log(ppm\*min-1)) emissions, and plot in in a line graph across 5 days. (Week 5)
 
 a\) For the ID, I need to separate the name of the plot and the date.
 
 b)Locate the type of treatment for each plot (from the number, I have a list to match the type of treatment used). (Week 4)
 
-c\) Calculate flux during 5 days: Following the protocol:"Greenhouse Gas Fluxes - Static Chamber Method"(Michigan University, 2008). I obtained the following equation that I test it in excel:
-
-*((SLOPE)(28)(15))/((0.0821)(37.7+273)(0.0755))\*60/1000*
+c\) Calculate the log(ppm\*min-1)
 
 (Week 11: Functions)
 
