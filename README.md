@@ -6,9 +6,11 @@ GitHub repo for final Data Wrangling Project
 
 **Summary**
 
-This repository includes codes to analyse the emision of greehouse gasses through the area obtained from Gas Chromatography readings.
+This repository includes codes to analyse the raw emissions of greenhouse gasses through 6-week period.
 
-The overall objective is to calculate the flux (mg N m⁻² h⁻¹) of N2O emissions, and plot in in a line graph across 5 days.
+The emissions were calculated with the area analyzed from Gas Chromatography readings.
+
+The overall objective is to calculate the N2O Emissions (log(ppm\*min-1)) and plot in in a line graph across 6 dates.
 
 The data set includes information of three chemical treatments in two field conditions. The field conditions along with their chemical treatments are included in a separate data frame.
 
