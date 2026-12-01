@@ -20,7 +20,7 @@ The relationship between the concentration of the gas and the sampling time (sho
 
 **Objective:**
 
-calculate raw N2O and CO2 emissions (log(ppm\*min-1)) emissions, and plot in in a line graph across 5 days. (Week 5)
+General: calculate raw N2O and CO2 emissions (log(ppm\*min-1)) emissions, and plot in in a line graph across 5 days. (Week 5)
 
 a\) For the ID, I need to separate the name of the plot and the date.
 
