@@ -43,3 +43,5 @@ N20_raw_emission <- all_bind |>
     color = "Spray treatment") +
   theme_bw()
 N20_raw_emission
+
+#future:maybe make it less redundant?? i feel there is a lot of extra lines
