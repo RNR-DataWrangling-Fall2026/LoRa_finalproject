@@ -30,6 +30,8 @@ all_bind <- all_bind |>
   mutate(ppm =(area/505.2))
 all_bind
 
+#apply function to calculate: (log(ppm*min-1))
+
 #add horizontal line trend?
 N20_raw_emission <- all_bind |> 
   ggplot(aes(x = date, y = ppm,
