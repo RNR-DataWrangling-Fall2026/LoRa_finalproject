@@ -1,0 +1,95 @@
+---
+title: "Peer Code Review Checklist and Reflection"
+author: "Ellen Bledsoe"
+format: docx
+editor: visual
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Checklist and Reflection
+
+In this Quarto file, you will find (a) the checklist to complete for the peer code review and (b) a short reflection about the experience.
+
+### GitHub Repo
+
+Whose repo did you review? Include the link to the repo here.
+
+*Name*: Evelyn
+
+*Link to Repo*: [https://github.com/RNR-DataWrangling-Fall2026/LoRa_finalproject](https://nam11.safelinks.protection.outlook.com/?url=https%3A%2F%2Fgithub.com%2FRNR-DataWrangling-Fall2026%2FLoRa_finalproject&data=05%7C02%7Cflores1998%40arizona.edu%7C5403215f00af4a75a95008df50ecbe83%7C5ee35505eb8e4929937d645df5013288%7C1%7C0%7C639318649888011655%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWUsIlYiOiIwLjAuMDAwMCIsIlAiOiJXaW4zMiIsIkFOIjoiTWFpbCIsIldUIjoyfQ%3D%3D%7C0%7C%7C%7C&sdata=9iQ0uNAVPNdZdpCSxczS8XjN8povEPmUpcGTsnqTSXY%3D&reserved=0 "Original URL: https://github.com/RNR-DataWrangling-Fall2026/LoRa_finalproject. Click or tap if you trust this link.")
+
+## Checklist
+
+Complete the checklist, where appropriate, based on your review. If you are in visual mode, you can actually "check" the boxes by clicking on them. If you are working in source mode, you will put an `x` inside the square brackets next to each item.
+
+Since you are reviewing a "Work in Progress" project, not all boxed might be checked; that's ok! That will not impact anyone's grade :)
+
+### 1. Repository Setup
+
+- [x] I accessed and cloned the repository.
+- [x] A README is present.
+  - [x] README explains project purpose.
+  - [ ] README includes reproduction instructions.
+
+### 2. Code Clarity & Readability
+
+- [x] Object names are descriptive.
+- [x] Code is logically structured.
+- [x] Helpful comments are included.
+- [x] Code is generally readable.
+
+**Notes / Comments**: I think one object name could be more descriptive, but all of them make sense! I also can see some helpful comments to explain what is happening. The rest are personal notes as it is still a work in progress :)
+
+### 3. Functionality
+
+- [x] Code runs without errors.
+- [x] Outputs match expectations or are explained.
+- [ ] All file paths are relative.
+
+**Notes / Comments**: csvs in the beginning could not be read in due to different file paths up until "code". I think most outputs are explain but there are still personal notes an a work in progress.
+
+### 4. Code Organization
+
+- [x] Files and folders are logically structured.
+- [ ] Workflow is understandable and modular.
+- [x] Reproducibility is supported.
+
+**Notes / Comments**: Files and folders are very neat and organized. It is still a little hard to follow as there are personal notes that I don't understand.
+
+### 5. Documentation
+
+- [x] README is complete and clear.
+- [x] Quarto files or R scripts include informative text and/or comments.
+- [ ] Data or package requirements are documented.
+
+**Notes / Comments**: Missing the weeks and what content was used from them.
+
+### 6. Suggestions for Improvement
+
+List **three** actionable suggestions:
+
+1.  I was unable to load in the csv since the file path is difference until code/Raw_data/06-09-2026_06-16-2026.csv" or the code folder. If it is possible I would get rid of ../LoRa_finalproject as
+
+2.  this might be my lack of fully understanding the subject for for your object name all_bind you might want to add something about it being the days like bind_all_days so as it continues to get used further down in the code it is clear what it is.
+
+3.  I would recommend adding in somewhere, whether it be in your readme or above each specific line of code you run the content from each week that you are using. This also might help some people who are strong in coding, like me, to understand more what is being done.
+
+## Reflection
+
+Write 7-10 sentences summarizing your review experience:
+
+- What was done well?
+- What was challenging about this assignment?
+- What did you learn for your own projects?
+- How did you approach constructive feedback?
+
+**Reflection**:
+
+This is a great start and I love how the README is set up. It is very organized and I will take inspiration for my own project! I also think the files are organized well and where everything is was explained well in the README as well. The "Final_Project" file was very helpful in understanding the purpose behind the project and explaining background information that I was not familiar with. Some things I found challenging understanding the reasoning behind some lines of the code as they were missing explanations or predictions and thoughts on graphs. Somethings I learned from this peer review is that I really like how the readme was set up and organized to give you a brief summary that I want to add to mine. I also realized that I can make mine way more organized by writing not just in code chunks and comments but actually using header and sub headers to explain my research better. When giving constructive feedback I tried to be polite and make sure that stuff I was saying was useful and not just fluff. I also wanted to make sure I complemented what I liked and what I will take inspiration from.
+
+## Submission
+
+Submit this document to the Peer Code Review Assignment on D2L. You do not need to render it (though you can if you want!).
