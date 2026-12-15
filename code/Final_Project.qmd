@@ -20,23 +20,94 @@ The relationship between the concentration of the gas and the sampling time (sho
 
 **Objective:**
 
-General: calculate raw N2O and CO2 emissions (log(ppm\*min-1)) emissions, and plot in in a line graph across 5 days. (Week 5)
-
-a\) For the ID, I need to separate the name of the plot and the date.
-
 b)Locate the type of treatment for each plot (from the number, I have a list to match the type of treatment used). (Week 4)
 
 c\) Calculate the log(ppm\*min-1)
 
 (Week 11: Functions)
 
-**What I did before:**
+**Code**
 
-I have noticed that I could also include some of the code I previosuly wrote(in ppm/"Previous_work.R"). I have to say that I could not have done any of this without this course, it has been very helpful!
+*Loading library*
 
-"Previous_work" calculates the concentration (ppm) from the peaks from the GC (area measured) and solves it depending on the type of gas measured (based on its Retention Time), there could be 3 gases, and initially I was calculating for all of them, but the biologicall important one for my research question is N2O. I could modify that part of the code and make it work. I have attached it as an example, however it contains a very simple input form of data, I could also change that.
+```{r}
+library(tidyverse)
+library(ggplot2)
+```
 
-In the future work, I would also like to join and simplify my codes into one file using pipes.
+*Loading data*
+
+```{r}
+#load ppm data
+first_and_second_day <- read.csv("../Raw_data/69_616.csv")
+third_and_fourth_day <- read.csv("../Raw_data/626_630.csv")
+fifth_and_sixth_day <- read.csv("../Raw_data/77_714.csv")
+
+#load information about plots
+plots_info <- read.csv("../Raw_data/plots_info.csv")
+plots_info <- plots_info |> mutate(plot = as.character(plot))
+sam_plot <- read.csv("../Raw_data/sam_plot.csv")
+```
+
+Organize data
+
+```{r}
+#bind all days
+all_bind <- bind_rows(first_and_second_day, third_and_fourth_day, fifth_and_sixth_day) |>
+  rename(plot = "ID",
+         area = "Area") |> 
+  mutate(plot = as.character(plot))
+all_bind
+#add "_" to data missing the separation of plot and sampling time, and lowercase all IDs
+processing <-   all_bind |> 
+  mutate(plot = tolower(plot)) |> 
+  mutate(plot = str_replace(plot, "([0-9]+)(sam)", "\\1_\\2")) |> 
+  separate(plot, into = c("plot", "sam", "date"), 
+           sep = "_", convert = FALSE)
+processing
+
+#separating time based on tag
+processing2 <- processing |> 
+  mutate(time = case_when (
+    sam == "sam1" ~ 0,
+    sam == "sam2" ~ 30,
+    sam == "sam3" ~ 60,
+  ))
+
+
+processing3 <- processing2 |> 
+  select(plot, date, area, time, Gas)|> 
+  inner_join(plots_info, join_by(plot))
+processing3
+```
+
+```{r}
+#get ppm from area:
+#Gas == "N2O" ~ area / 505.2
+#Gas == "CO2" ~ (area - 166.58) / 505.2
+#Week 12: Making Choices (if/else statements)
+
+#add calculaion of these equations through standards? (data available .xls)
+
+all_bind <- all_bind |> 
+  mutate(ppm =(area/505.2))
+all_bind
+
+#Week 11:functions
+#apply function to calculate: (log(ppm*min-1))
+
+#add horizontal line trend?
+N20_raw_emission <- all_bind |> 
+  ggplot(aes(x = date, y = ppm,
+             color = spray_treatment)) +
+  geom_point() +
+  facet_wrap(~ field_treatment) +
+  labs(x = "Date",
+       y = "N2O (raw ppm)",
+       color = "Spray treatment") +
+  theme_bw()
+N20_raw_emission
+```
 
 **References**
 

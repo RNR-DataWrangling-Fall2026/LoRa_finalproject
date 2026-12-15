@@ -22,9 +22,8 @@ all_bind
 
 #get ppm from area:
 #Gas == "N2O" ~ area / 505.2
-#FUTURE ME: add if_CO2 to support off-target effect
 #Gas == "CO2" ~ (area - 166.58) / 505.2
-#optional if need more number of topics: add calculaion of these eqations through standards (data available .xls)
+#add calculaion of these equations through standards? (data available .xls)
 
 all_bind <- all_bind |> 
   mutate(ppm =(area/505.2))
