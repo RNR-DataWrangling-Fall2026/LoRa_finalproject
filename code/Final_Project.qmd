@@ -10,31 +10,33 @@ editor: visual
 
 **Background**
 
-In agriculture, most of the N applied as ammonium fertilizer is lost through leaching, or emitted as greenhouse gas. Microbial Nitrification utilizes the available Nitrogen and converts it to N2O gas; competing with plants like Maize for the same nutrients. Biological Nitrification Inhibition (BNI) is a lost chemical communication shown to decrease the conversion of this gas in Teosinte, a wild relative of Maize. The phytochemicals involved in these conversations have shown inhibition in the emmited N2O gas in soil respiration assays. But wether these relations are replciable in field conditions is yet to be discover.
+In agriculture, most of the N applied as ammonium fertilizer is lost through leaching, or emitted as greenhouse gas. Microbial Nitrification utilizes the available Nitrogen and converts it to N2O gas; competing with plants like Maize for the same nutrients. Biological Nitrification Inhibition (BNI) is a lost chemical communication shown to decrease the conversion of this gas in Teosinte, a wild relative of Maize. The phytochemicals involved in these conversations have shown inhibition in the emmited N2O gas in soil respiration assays. But wether these relations are observed in field conditions is yet to be discover.
 
 My works analyzes the application of a mix copmosed of the commercially available phytochemicas previously identified from teosinte's root exudates. Our spray mix was tested against a commercially known Nitrification Inhibitor: Nitripirin. In total, there are three chemical treatments (using water as a negative control) in two Field conditions (low and high N).
 
-A Static Flux Chamber was used to analyze continuous N2O emissions during 1 hour weekly. The concentration of the gas at a determined timepoint was obtained based on the peaks (area) obtained from Gas Chromatography.
+A Static Flux Chamber was used to analyze continuous N2O emissions during 1 hour weekly (time points measured at 0, 30 min, and 60 min). The concentration of the gas at a determined timepoint was obtained based on the peaks (area) obtained from Gas Chromatography.
 
-The relationship between the concentration of the gas and the sampling time (showed as the slope of T0-T3) is attached in "Raw_Data" folder. For most except for one data set, there is one .cvs file for each day.
+**Problem decomposition:**
 
-**Objective(FIX THIS):**
+Link of final project Repo (Week 10): <https://github.com/RNR-DataWrangling-Fall2026/LoRa_finalproject>
 
-Your project should accomplish a larger task with your dataset. (Week 8)
+This quarto file (Week 8), contains code chunks to calculate with the overall purpose of calculating the raw rate of gas emission.
 
-Your project should exist within an RStudio Project. (Week 9)
+The GC readings used, are located in the folder GC_raw_data. The information of the field plots documentation/field_information/. All diagrams generated are stored in Documentation/Plots (Week 9).
 
-Your RStudio Project should use version control. (Week 10)
+The code follows the general structure:
 
-b)Locate the type of treatment for each plot (from the number, I have a list to match the type of treatment used). (Week 4)
+1.  Loading data
 
-c\) Calculate the log(ppm\*min-1)
+2.  Processing the data: Join the GC readings from the gas measurments of six days, extract the data from the ID, add information about the chemical treatments tested and make a tidy dataset (Week 4/Week 6/Week 7/Week 12)
 
-(Week 11: Functions)
+3.  Calculating raw emissions of N2O and CO2:
 
-**Code**
+4.  Plotting the raw emissions
 
-*Loading library*
+**Code Section**
+
+*Loading library, make sure to run this code chunk first.*
 
 ```{r}
 library(tidyverse)
@@ -43,74 +45,101 @@ library(readr)
 library(dplyr)
 ```
 
-*Loading data*
+### *Loading data*
+
+From the GC reading samples, and the information for the field plots, load all data into the environment
 
 ```{r}
 #load ppm data
-first_and_second_day <- read.csv("../Raw_data/69_616.csv")
-third_and_fourth_day <- read.csv("../Raw_data/626_630.csv")
-fifth_and_sixth_day <- read.csv("../Raw_data/77_714.csv")
+first_and_second_day <- read.csv("../GC_raw_data/69_616.csv")
+third_and_fourth_day <- read.csv("../GC_raw_data/626_630.csv")
+fifth_and_sixth_day <- read.csv("../GC_raw_data/77_714.csv")
 
 #load information about plots
-plots_info <- read.csv("../Raw_data/plots_info.csv")
+plots_info <- read.csv("../documentation/field_information/plots_info.csv")
 plots_info <- plots_info |> mutate(plot = as.character(plot))
-sam_plot <- read.csv("../Raw_data/sam_plot.csv")
 ```
 
-*Organize data*
+### *Processing data*
+
+To start processing, bind all 6 days of sampling. Rename columns and extract important information from ID and match it with the chemical treatments used (from plots_info)
 
 ```{r}
-#Week 4: Joins and Binds
-#bind all days
-all_bind <- bind_rows(first_and_second_day, third_and_fourth_day, fifth_and_sixth_day) |>
-  #WEEK 6:Making Untidy Data Tidy
-  rename(plot = "ID",
-         area = "Area") |> 
-  mutate(plot = as.character(plot))
-all_bind
-#add "_" to data missing the separation of plot and sampling time, and lowercase all IDs
-#WEEK 7: character string
-processing <-   all_bind |> 
-  mutate(plot = tolower(plot)) |> 
-  mutate(plot = str_replace(plot, "([0-9]+)(sam)", "\\1_\\2")) |> 
-  separate(plot, into = c("plot", "sam", "date"), 
-#COMMENT:transform date
-           sep = "_", convert = FALSE)
-processing
+#Week 4: Joins and Binds/WEEK 6:Making Untidy Data Tidy
 
-#separating time based on tag
+#bind all sampling days
+all_days <- bind_rows(first_and_second_day, third_and_fourth_day, fifth_and_sixth_day) |>
+  rename(field_ID = "ID",
+         gas = "Gas",
+         area = "Area") |> 
+  mutate(field_ID = as.character(field_ID))
+all_days
+```
+
+Stablish the same field ID. After looking at the raw dataset, there are some plots some ID's are missing "\_*", add* to alllow the separation of plot and sampling time, and ensure to lowercase all IDs.
+
+```{r}
+#Ensure separation based on number_sam#_date, and lowercase
+#WEEK 7: character string
+processing <-   all_days |> 
+  mutate(field_ID = tolower(field_ID)) |> 
+  mutate(field_ID = str_replace(field_ID, "([0-9]+)(sam)", "\\1_\\2")) |> 
+  separate(field_ID, into = c("plot_number", "sampling_time", "date"), 
+           sep = "_", convert = FALSE) |> 
+  select(plot_number, sampling_time, date, gas, area)
+processing
+```
+
+During each date, three time points measured at 0, 30 min, and 60 min. sam1 is 0min, sam2 is 30min, sam3 is 60 min. Depending on the information under sampling_time, asign 0, 30, or 60 and name the column "time"
+
+```{r}
+#Match the time of sampling corresponding to the ID
+#Week 12: Making Choices
 processing2 <- processing |> 
   mutate(time = case_when (
-    sam == "sam1" ~ 0,
-    sam == "sam2" ~ 30,
-    sam == "sam3" ~ 60,
+    sampling_time == "sam1" ~ 0,
+    sampling_time == "sam2" ~ 30,
+    sampling_time == "sam3" ~ 60
   ))
+processing2
+```
 
+Now, from the uploaded information of the plot (plots_info), join the chemical treatments used
 
+```{r}
+#but first change plots_info from "plot" to plot_number"
+plots_info <- plots_info |> 
+  rename(plot_number = "plot")
+plots_info
+
+#Add field_treatment and spray_treatment from the information of the field plot and generate our desired data set only with the information we need.
 processing3 <- processing2 |> 
-  select(plot, date, area, time, Gas)|> 
-  inner_join(plots_info, join_by(plot))
+  select(plot_number, area, time, date, gas)|> 
+  inner_join(plots_info, join_by(plot_number))
 processing3
 ```
 
-*Calculating raw emissions of N2O and CO2*
+### *Calculating raw emissions of N2O and CO2*
+
+From our refined data set, calculate the ppm based on the area from the GC. Depending on the gas is the equation used (previously obtained with standards gases) obtain the concentration of each gas at a given timepoint. Then, calculate the rate of change
 
 ```{r}
-#get ppm from area if N2O or CO2 
+#get ppm from area if the gas corresponds to N2O or CO2 
 gas_emission <- processing3 |> 
   #WEEK12: conditional operators
   #filter for N2O and CO2 gases only
-  filter(Gas %in% c("N2O", "CO2")) |> 
+  filter(gas %in% c("N2O", "CO2")) |> 
   #Add equations of standards
 #Gas == "N2O" ~ area / 505.2
 #Gas == "CO2" ~ (area - 166.58) / 505.2
   #WEEK2: Vectors, conditional subsetting
   mutate(ppm = case_when(
-    Gas == "N2O" ~ area/505.2,
-    Gas == "CO2" ~ (area-166.58)/505.2))
+    gas == "N2O" ~ area/505.2,
+    gas == "CO2" ~ (area-166.58)/505.2))
 gas_emission
 
 #WEEK11:functions
+#FIXXXXXXXXXXXXX
 #calculate the rate of change (ppm/time points)
 rate_emission <- function(group_plots) {
   change_time <- lm(ppm ~ time, data = group_plots)
@@ -120,26 +149,29 @@ rate_emission <- function(group_plots) {
 
 #apply function to calculate slope: #(log(ppm*min-1))
 gas_rate <-  gas_emission |> 
-  group_by(plot, date, Gas, field_treatment, spray_treatment) |> 
+  group_by(plot_number, date, gas, field_treatment, spray_treatment) |> 
+  #use data when at least two timepoints within the same day are present
   filter(n() >=2) |> 
   summarize (
     #WEEK3:Data Tables, Data frame
     slope = rate_emission(data.frame(ppm, time))) |> 
-  #taking the average of gas emitted daily
+  #taking the average of gas emitted daily (in the case of replicates)
   #WEEK4:data aggregation
-  group_by(date, Gas, field_treatment, spray_treatment) |> 
+  group_by(plot_number, date, gas, field_treatment, spray_treatment) |> 
   summarize(mean_slope = mean(slope, na.rm = TRUE))
 gas_rate
 ```
 
 Plotting gas emissions
 
+The overall objective is to plot the average of raw emissions (log(ppm\*min-1)) between replicates (different plot number, with the same chemical treatment, and N condition) across each sampling date
+
 ```{r}
 
 #Week 5: Data visualization
 #making N2O raw emissions plot
 N20_raw_emission <- gas_rate |>
-  filter(Gas == "N2O") |> 
+  filter(gas == "N2O") |> 
   ggplot(aes(x = date, y = mean_slope,
              color = spray_treatment,
              group = spray_treatment)) +
@@ -163,7 +195,7 @@ gas_raw_emission <- gas_rate |>
              group = spray_treatment)) +
   geom_point() +
   geom_line() +
-  facet_grid(Gas ~ field_treatment, scales = "free_y") +
+  facet_grid(gas ~ field_treatment, scales = "free_y") +
   labs(x = "Date",
        y = "gas emissions(ppm * min⁻¹)",
        color = "Spray treatment") +
@@ -172,6 +204,10 @@ gas_raw_emission
 ```
 
 **References**
+
+Presentation of first rotation, trimming done by PhD Alonso Favela
+
+![![](images/clipboard-3549992066.jpeg)](images/clipboard-417567539.jpeg)
 
 Michigan University, 2008, <https://lter.kbs.msu.edu/protocols/113>
 
