@@ -248,13 +248,11 @@ ggsave("../documentation/plots_created/CO2_raw_emissions.png",
 
 **Conclusions**
 
-The overall trend of gas emission can be observed, however there is a lot of trimming there needs to be done to the raw emissions. Filter out outliers and account for human error while measuring the gas samples.
+The overall trend of gas emission can be observed, however there is a lot of trimming there needs to be done to the raw emissions to truly see the effect of the spray mix. Filter out outliers and account for human error while measuring the gas samples. Below, images of the presentation for my first rotation, trimming and analysis done by supervisor.
 
-Presentation of first rotation, trimming done by PhD Alonso Favela
+![](images/clipboard-417567539.jpeg){width="311"}
 
-![](images/clipboard-3549992066.jpeg){width="356"}
-
-![](images/clipboard-417567539.jpeg){width="357"}
+![](images/clipboard-3549992066.jpeg){width="308"}
 
 References
 
