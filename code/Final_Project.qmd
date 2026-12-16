@@ -6,7 +6,7 @@ editor: visual
 
 ##### Final Project
 
-## Measuring the effect on greenhouse gas emissions in corn field with appliedspray fertilizer.
+## Measuring the effect on greenhouse gas emissions in corn field with applied spray fertilizer.
 
 **Background**
 
@@ -30,11 +30,9 @@ The code follows the general structure:
 
 2.  Processing the data: Join the GC readings from the gas measurments of six days, extract the data from the ID, add information about the chemical treatments tested and make a tidy dataset (Week 4/Week 6/Week 7/Week 12)
 
-3.  Calculating raw emissions of N2O and CO2 from peak area using a calibration curve equation.
+3.  Calculating raw emissions of N2O and CO2 from peak area using a calibration curve equation (Week 12/Week 2/ Week11/Week3/Week 4)
 
-4.  Calculate the emission rate (ppm/min), to try to get a linear regression and get an averag eemission rate across replicates
-
-5.  Plotting the raw emissions
+4.  Plotting the unfiltered emissions Week 5
 
 **Code Section**
 
@@ -45,6 +43,7 @@ library(tidyverse)
 library(ggplot2)
 library(readr)
 library(dplyr)
+library(stringr)
 ```
 
 ### *Loading data*
@@ -126,7 +125,7 @@ processing3
 From our refined data set, calculate the ppm based on the area from the GC. Depending on the gas is the equation used (previously obtained with standards gases) obtain the concentration of each gas at a given timepoint. Then, calculate the rate of change
 
 ```{r}
-#WEEK12: conditional operators/WEEK2: Vectors, conditional subsetting
+#WEEK 12: conditional operators/WEEK2: Vectors, conditional subsetting
 #get ppm from area if the gas corresponds to N2O or CO2 
 gas_emission <- processing3 |> 
   #filter for N2O and CO2 gases only
@@ -192,8 +191,8 @@ Plotting gas emissions
 The overall objective is to plot the average of raw emissions between replicates (there were different plot number, but the same chemical treatment, and different N condition) across each sampling date
 
 ```{r}
-#Week 5: Data visualization
-#making N2O raw emissions plot
+#Week 5: Data visualization/ Week 13:Itiration
+#making N2O/CO2 raw emissions plot with a for loop
 N20_raw_emission <- gas_rate_avg |>
   filter(gas == "N2O") |> 
   ggplot(aes(x = date, y = mean_slope,
@@ -246,6 +245,34 @@ ggsave("../documentation/plots_created/CO2_raw_emissions.png",
        height = 5)
 ```
 
+Extra: I tried to do a for look as the same plotting had the same structure for the code
+
+```{r}
+#Week 5: Data visualization/ Week 13:Itiration
+#making N2O/CO2 raw emissions plot with a for loop
+gases <- c("N2O", "CO2")
+for (current_gas in gases) {
+  #Create plot
+raw_emission2 <- gas_rate_avg |>
+  filter(gas == current_gas) |> 
+  ggplot(aes(x = date, y = mean_slope,
+             color = spray_treatment,
+             group = spray_treatment)) +
+  geom_point() +
+  #add trend across dates
+  geom_line() +
+  geom_errorbar(aes(
+    ymin = mean_slope - se_slope,
+    ymax = mean_slope + se_slope), width = 0.2)+
+  facet_wrap(~ field_treatment) +
+  labs(title = paste("Raw", current_gas, "Emissions"),
+       x = "Sampling Date",
+       y = paste (current_gas, "emissions(ppm * min⁻¹)"),
+       color = "Spray treatment") +
+  theme_bw()
+print (raw_emission2)}
+```
+
 **Conclusions**
 
 The overall trend of gas emission can be observed, however there is a lot of trimming there needs to be done to the raw emissions to truly see the effect of the spray mix. Filter out outliers and account for human error while measuring the gas samples. Below, images of the presentation for my first rotation, trimming and analysis done by supervisor.
@@ -258,4 +285,4 @@ References
 
 Alonso Favela et al. ,Lost and found: Rediscovering microbiome-associated phenotypes that reshape agricultural sustainability.Sci. Adv.12,eaed3360(2026).DOI:10.1126/sciadv.aed3360
 
-The R Graph Gallery. Barplot with error bars. Standard Deviation (SD)/Standard Error (SE)<https://r-graph-gallery.com/4-barplot-with-error-bar.html>
+The R Graph Gallery. Barplot with error bars. Standard Deviation (SD)/Standard Error (SE). link: https://r-graph-gallery.com/4-barplot-with-error-bar.html
