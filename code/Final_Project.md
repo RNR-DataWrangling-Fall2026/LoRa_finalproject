@@ -51,9 +51,11 @@ The code follows the general structure:
     6/Week 7/Week 12)
 
 3.  Calculating raw emissions of N2O and CO2 from peak area using a
-    calibration curve equation (Week 12/Week 2/ Week11/Week3/Week 4)
+    calibration curve equation (Week 12/Week 2/ Week11/Week3/Week 4).
 
-4.  Plotting the unfiltered emissions Week 5
+4.  Plotting the unfiltered emissions Week 5 and Week 13 Itiration.
+
+    Further specified within each code chunk.
 
 **Code Section**
 
