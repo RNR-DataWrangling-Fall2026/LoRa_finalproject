@@ -205,6 +205,8 @@ gas_raw_emission
 
 **References**
 
+my changes are not being updated¿¿??
+
 Presentation of first rotation, trimming done by PhD Alonso Favela
 
 ![![](images/clipboard-3549992066.jpeg)](images/clipboard-417567539.jpeg)
