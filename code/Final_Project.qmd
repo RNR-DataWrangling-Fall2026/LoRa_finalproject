@@ -1,6 +1,6 @@
 ---
 title: "Final Project"
-format: html
+format: gfm
 editor: visual
 ---
 
@@ -30,9 +30,11 @@ The code follows the general structure:
 
 2.  Processing the data: Join the GC readings from the gas measurments of six days, extract the data from the ID, add information about the chemical treatments tested and make a tidy dataset (Week 4/Week 6/Week 7/Week 12)
 
-3.  Calculating raw emissions of N2O and CO2 from peak area using a calibration curve equation (Week 12/Week 2/ Week11/Week3/Week 4)
+3.  Calculating raw emissions of N2O and CO2 from peak area using a calibration curve equation (Week 12/Week 2/ Week11/Week3/Week 4).
 
-4.  Plotting the unfiltered emissions Week 5
+4.  Plotting the unfiltered emissions Week 5 and Week 13 Itiration.
+
+    Further specified within each code chunk.
 
 **Code Section**
 
