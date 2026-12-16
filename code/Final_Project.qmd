@@ -18,7 +18,13 @@ A Static Flux Chamber was used to analyze continuous N2O emissions during 1 hour
 
 The relationship between the concentration of the gas and the sampling time (showed as the slope of T0-T3) is attached in "Raw_Data" folder. For most except for one data set, there is one .cvs file for each day.
 
-**Objective:**
+**Objective(FIX THIS):**
+
+Your project should accomplish a larger task with your dataset. (Week 8)
+
+Your project should exist within an RStudio Project. (Week 9)
+
+Your RStudio Project should use version control. (Week 10)
 
 b)Locate the type of treatment for each plot (from the number, I have a list to match the type of treatment used). (Week 4)
 
@@ -33,6 +39,8 @@ c\) Calculate the log(ppm\*min-1)
 ```{r}
 library(tidyverse)
 library(ggplot2)
+library(readr)
+library(dplyr)
 ```
 
 *Loading data*
@@ -49,20 +57,24 @@ plots_info <- plots_info |> mutate(plot = as.character(plot))
 sam_plot <- read.csv("../Raw_data/sam_plot.csv")
 ```
 
-Organize data
+*Organize data*
 
 ```{r}
+#Week 4: Joins and Binds
 #bind all days
 all_bind <- bind_rows(first_and_second_day, third_and_fourth_day, fifth_and_sixth_day) |>
+  #WEEK 6:Making Untidy Data Tidy
   rename(plot = "ID",
          area = "Area") |> 
   mutate(plot = as.character(plot))
 all_bind
 #add "_" to data missing the separation of plot and sampling time, and lowercase all IDs
+#WEEK 7: character string
 processing <-   all_bind |> 
   mutate(plot = tolower(plot)) |> 
   mutate(plot = str_replace(plot, "([0-9]+)(sam)", "\\1_\\2")) |> 
   separate(plot, into = c("plot", "sam", "date"), 
+#COMMENT:transform date
            sep = "_", convert = FALSE)
 processing
 
@@ -81,32 +93,82 @@ processing3 <- processing2 |>
 processing3
 ```
 
+*Calculating raw emissions of N2O and CO2*
+
 ```{r}
-#get ppm from area:
+#get ppm from area if N2O or CO2 
+gas_emission <- processing3 |> 
+  #WEEK12: conditional operators
+  #filter for N2O and CO2 gases only
+  filter(Gas %in% c("N2O", "CO2")) |> 
+  #Add equations of standards
 #Gas == "N2O" ~ area / 505.2
 #Gas == "CO2" ~ (area - 166.58) / 505.2
-#Week 12: Making Choices (if/else statements)
+  #WEEK2: Vectors, conditional subsetting
+  mutate(ppm = case_when(
+    Gas == "N2O" ~ area/505.2,
+    Gas == "CO2" ~ (area-166.58)/505.2))
+gas_emission
 
-#add calculaion of these equations through standards? (data available .xls)
+#WEEK11:functions
+#calculate the rate of change (ppm/time points)
+rate_emission <- function(group_plots) {
+  change_time <- lm(ppm ~ time, data = group_plots)
+  slope <-  coef(change_time)[2]
+  return(slope)
+}
 
-all_bind <- all_bind |> 
-  mutate(ppm =(area/505.2))
-all_bind
+#apply function to calculate slope: #(log(ppm*min-1))
+gas_rate <-  gas_emission |> 
+  group_by(plot, date, Gas, field_treatment, spray_treatment) |> 
+  filter(n() >=2) |> 
+  summarize (
+    #WEEK3:Data Tables, Data frame
+    slope = rate_emission(data.frame(ppm, time))) |> 
+  #taking the average of gas emitted daily
+  #WEEK4:data aggregation
+  group_by(date, Gas, field_treatment, spray_treatment) |> 
+  summarize(mean_slope = mean(slope, na.rm = TRUE))
+gas_rate
+```
 
-#Week 11:functions
-#apply function to calculate: (log(ppm*min-1))
+Plotting gas emissions
 
-#add horizontal line trend?
-N20_raw_emission <- all_bind |> 
-  ggplot(aes(x = date, y = ppm,
-             color = spray_treatment)) +
+```{r}
+
+#Week 5: Data visualization
+#making N2O raw emissions plot
+N20_raw_emission <- gas_rate |>
+  filter(Gas == "N2O") |> 
+  ggplot(aes(x = date, y = mean_slope,
+             color = spray_treatment,
+             group = spray_treatment)) +
   geom_point() +
+  #add trend across dates
+  geom_line() +
   facet_wrap(~ field_treatment) +
   labs(x = "Date",
-       y = "N2O (raw ppm)",
+       y = "N2O emissions(ppm * min⁻¹)",
        color = "Spray treatment") +
   theme_bw()
 N20_raw_emission
+#save plot in folder
+```
+
+```{r}
+#plotting all emissions
+gas_raw_emission <- gas_rate |>
+  ggplot(aes(x = date, y = mean_slope,
+             color = spray_treatment,
+             group = spray_treatment)) +
+  geom_point() +
+  geom_line() +
+  facet_grid(Gas ~ field_treatment, scales = "free_y") +
+  labs(x = "Date",
+       y = "gas emissions(ppm * min⁻¹)",
+       color = "Spray treatment") +
+  theme_bw()
+gas_raw_emission
 ```
 
 **References**
