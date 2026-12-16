@@ -1,5 +1,5 @@
 ---
-title: "Untitled"
+title: "Final Project"
 format: html
 editor: visual
 ---
@@ -30,9 +30,11 @@ The code follows the general structure:
 
 2.  Processing the data: Join the GC readings from the gas measurments of six days, extract the data from the ID, add information about the chemical treatments tested and make a tidy dataset (Week 4/Week 6/Week 7/Week 12)
 
-3.  Calculating raw emissions of N2O and CO2:
+3.  Calculating raw emissions of N2O and CO2 from peak area using a calibration curve equation.
 
-4.  Plotting the raw emissions
+4.  Calculate the emission rate (ppm/min), to try to get a linear regression and get an averag eemission rate across replicates
+
+5.  Plotting the raw emissions
 
 **Code Section**
 
@@ -66,7 +68,6 @@ To start processing, bind all 6 days of sampling. Rename columns and extract imp
 
 ```{r}
 #Week 4: Joins and Binds/WEEK 6:Making Untidy Data Tidy
-
 #bind all sampling days
 all_days <- bind_rows(first_and_second_day, third_and_fourth_day, fifth_and_sixth_day) |>
   rename(field_ID = "ID",
@@ -79,8 +80,8 @@ all_days
 Stablish the same field ID. After looking at the raw dataset, there are some plots some ID's are missing "\_*", add* to alllow the separation of plot and sampling time, and ensure to lowercase all IDs.
 
 ```{r}
-#Ensure separation based on number_sam#_date, and lowercase
 #WEEK 7: character string
+#Ensure separation based on number_sam#_date, and lowercase
 processing <-   all_days |> 
   mutate(field_ID = tolower(field_ID)) |> 
   mutate(field_ID = str_replace(field_ID, "([0-9]+)(sam)", "\\1_\\2")) |> 
@@ -93,8 +94,8 @@ processing
 During each date, three time points measured at 0, 30 min, and 60 min. sam1 is 0min, sam2 is 30min, sam3 is 60 min. Depending on the information under sampling_time, asign 0, 30, or 60 and name the column "time"
 
 ```{r}
-#Match the time of sampling corresponding to the ID
 #Week 12: Making Choices
+#Match the time of sampling corresponding to the ID
 processing2 <- processing |> 
   mutate(time = case_when (
     sampling_time == "sam1" ~ 0,
@@ -107,6 +108,7 @@ processing2
 Now, from the uploaded information of the plot (plots_info), join the chemical treatments used
 
 ```{r}
+#WEEK 6/WEEK 4
 #but first change plots_info from "plot" to plot_number"
 plots_info <- plots_info |> 
   rename(plot_number = "plot")
@@ -124,53 +126,75 @@ processing3
 From our refined data set, calculate the ppm based on the area from the GC. Depending on the gas is the equation used (previously obtained with standards gases) obtain the concentration of each gas at a given timepoint. Then, calculate the rate of change
 
 ```{r}
+#WEEK12: conditional operators/WEEK2: Vectors, conditional subsetting
 #get ppm from area if the gas corresponds to N2O or CO2 
 gas_emission <- processing3 |> 
-  #WEEK12: conditional operators
   #filter for N2O and CO2 gases only
   filter(gas %in% c("N2O", "CO2")) |> 
-  #Add equations of standards
-#Gas == "N2O" ~ area / 505.2
-#Gas == "CO2" ~ (area - 166.58) / 505.2
-  #WEEK2: Vectors, conditional subsetting
+  #Apply equations from standards
+#N2O = area / 505.2
+#CO2 = (area - 166.58) / 505.2
   mutate(ppm = case_when(
     gas == "N2O" ~ area/505.2,
     gas == "CO2" ~ (area-166.58)/505.2))
 gas_emission
+```
 
+Create a function to calculate the rate of gas emissions
+
+```{r}
 #WEEK11:functions
-#FIXXXXXXXXXXXXX
 #calculate the rate of change (ppm/time points)
 rate_emission <- function(group_plots) {
-  change_time <- lm(ppm ~ time, data = group_plots)
-  slope <-  coef(change_time)[2]
+  slope <- sum((group_plots$time - mean (group_plots$time)) * (group_plots$ppm - mean(group_plots$ppm))) / sum((group_plots$time - mean(group_plots$time))^2)
   return(slope)
 }
+rate_emission
+```
 
-#apply function to calculate slope: #(log(ppm*min-1))
+Filter actual readings and group by plot to then apply function to then calculate the slope
+
+```{r}
+#WEEK3:Data Tables, Data frame/WEEK4:data aggregation
+#calculate emission rate for each field plot
 gas_rate <-  gas_emission |> 
+  #remove missing measurments
+  filter(!is.na(ppm), !is.na(time)) |> 
+  #Group measurments by individual plot and treatment
   group_by(plot_number, date, gas, field_treatment, spray_treatment) |> 
-  #use data when at least two timepoints within the same day are present
-  filter(n() >=2) |> 
+  #Includes only if there is at least two sampling time points readings
+  filter(n_distinct(time) >=2) |> 
+  #Create a data frame and apply the rate of emission function
   summarize (
-    #WEEK3:Data Tables, Data frame
-    slope = rate_emission(data.frame(ppm, time))) |> 
-  #taking the average of gas emitted daily (in the case of replicates)
-  #WEEK4:data aggregation
-  group_by(plot_number, date, gas, field_treatment, spray_treatment) |> 
-  summarize(mean_slope = mean(slope, na.rm = TRUE))
+    slope = rate_emission(data.frame(ppm, time)),
+    .groups = "drop")
 gas_rate
+```
+
+To calculate the average of gas emitted daily, I dropped the number of plot to measure the effect of chemical treatment. I understand this needs to be done in a different way to reduce bias.
+
+```{r}
+#Calculating the the average of gas emitted daily across replicates
+gas_rate_avg <- gas_rate |> 
+  group_by(date, gas, field_treatment, spray_treatment) |> 
+  #calculate mean emission rate and standard error
+  #I used from: https://r-graph-gallery.com/4-barplot-with-error-bar.html
+  summarize(mean_slope = mean(slope, na.rm = TRUE),
+            sd_slope = sd(slope, na.rm = TRUE),
+            n_replicates = sum(!is.na(slope)),
+            se_slope = sd_slope / sqrt(n_replicates),
+            .groups = "drop")
+gas_rate_avg
 ```
 
 Plotting gas emissions
 
-The overall objective is to plot the average of raw emissions (log(ppm\*min-1)) between replicates (different plot number, with the same chemical treatment, and N condition) across each sampling date
+The overall objective is to plot the average of raw emissions between replicates (there were different plot number, but the same chemical treatment, and different N condition) across each sampling date
 
 ```{r}
-
 #Week 5: Data visualization
 #making N2O raw emissions plot
-N20_raw_emission <- gas_rate |>
+N20_raw_emission <- gas_rate_avg |>
   filter(gas == "N2O") |> 
   ggplot(aes(x = date, y = mean_slope,
              color = spray_treatment,
@@ -178,39 +202,62 @@ N20_raw_emission <- gas_rate |>
   geom_point() +
   #add trend across dates
   geom_line() +
+  geom_errorbar(aes(
+    ymin = mean_slope - se_slope,
+    ymax = mean_slope + se_slope), width = 0.2)+
   facet_wrap(~ field_treatment) +
-  labs(x = "Date",
+  labs(title = "Raw N2O Emissions",
+       x = "Sampling Date",
        y = "N2O emissions(ppm * min⁻¹)",
        color = "Spray treatment") +
   theme_bw()
 N20_raw_emission
-#save plot in folder
+ggsave("../documentation/plots_created/N20_raw_emissions.png",
+       plot = N20_raw_emission,
+       width = 10,
+       height = 5)
 ```
 
+Plotting CO2 raw emissions
+
 ```{r}
-#plotting all emissions
-gas_raw_emission <- gas_rate |>
+#making CO2 raw emissions plot
+CO2_raw_emission <- gas_rate_avg |>
+  filter(gas == "CO2") |> 
   ggplot(aes(x = date, y = mean_slope,
              color = spray_treatment,
              group = spray_treatment)) +
   geom_point() +
+  #add trend across dates
   geom_line() +
-  facet_grid(gas ~ field_treatment, scales = "free_y") +
-  labs(x = "Date",
-       y = "gas emissions(ppm * min⁻¹)",
+  geom_errorbar(aes(
+    ymin = mean_slope - se_slope,
+    ymax = mean_slope + se_slope), width = 0.2)+
+  facet_wrap(~ field_treatment) +
+  labs(title = "Raw CO2 Emissions",
+       x = "Sampling Date",
+       y = "CO2 emissions(ppm * min⁻¹)",
        color = "Spray treatment") +
   theme_bw()
-gas_raw_emission
+CO2_raw_emission
+ggsave("../documentation/plots_created/CO2_raw_emissions.png",
+       plot = CO2_raw_emission,
+       width = 10,
+       height = 5)
 ```
 
-**References**
+**Conclusions**
 
-my changes are not being updated¿¿??
+The overall trend of gas emission can be observed, however there is a lot of trimming there needs to be done to the raw emissions. Filter out outliers and account for human error while measuring the gas samples.
 
 Presentation of first rotation, trimming done by PhD Alonso Favela
 
-![![](images/clipboard-3549992066.jpeg)](images/clipboard-417567539.jpeg)
+![](images/clipboard-3549992066.jpeg){width="356"}
 
-Michigan University, 2008, <https://lter.kbs.msu.edu/protocols/113>
+![](images/clipboard-417567539.jpeg){width="357"}
+
+References
 
 Alonso Favela et al. ,Lost and found: Rediscovering microbiome-associated phenotypes that reshape agricultural sustainability.Sci. Adv.12,eaed3360(2026).DOI:10.1126/sciadv.aed3360
+
+The R Graph Gallery. Barplot with error bars. Standard Deviation (SD)/Standard Error (SE)<https://r-graph-gallery.com/4-barplot-with-error-bar.html>
