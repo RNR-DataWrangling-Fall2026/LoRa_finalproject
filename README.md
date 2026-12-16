@@ -14,10 +14,16 @@ The overall objective is to calculate the raw N2O and CO2 emissions (log(ppm\*mi
 
 The data set includes information of three chemical treatments in two field conditions. The field conditions along with their chemical treatments are included in a separate data frame.
 
-Reference for the N2O and CO2 gas emissions (log(ppm\*min-1)) are located in: Documentation\\Background\\images
-
-"reference_N2O.jpg" & "reference_CO2.jpg"
+There is a single .qmd file that needs to be run in order to obtain a plot with the raw gas emission across sampling dates
 
 **Dependencies**
 
 ggplot
+
+tidyverse
+
+readr
+
+dplyr
+
+stringr
